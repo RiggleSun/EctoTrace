@@ -1,0 +1,79 @@
+{
+  "id": "hotel-room-0107",
+  "title": "酒店房间 0107",
+  "description": "午夜退房后的房间仍保留着短暂停留的痕迹。空气里有清洁剂、雨水和一点不该出现的铁锈味。",
+  "initialAp": 10,
+  "investigatorStats": {
+    "武力": 2,
+    "智力": 4,
+    "敏捷": 3
+  },
+  "investigationPoints": [
+    {
+      "id": "nightstand",
+      "label": "床头柜",
+      "position": { "x": 32, "y": 38 },
+      "attribute": "智力",
+      "difficulty": 3,
+      "baseApCost": 2,
+      "progressValue": 22,
+      "successFeedback": "抽屉内侧残留一圈被擦拭过的药片粉末，和房客登记时间对不上。",
+      "weakFeedback": "你发现抽屉被清理过，但暂时无法判断残留物的来源。"
+    },
+    {
+      "id": "bathroom-sink",
+      "label": "浴室水槽",
+      "position": { "x": 78, "y": 30 },
+      "attribute": "敏捷",
+      "difficulty": 3,
+      "baseApCost": 2,
+      "progressValue": 18,
+      "successFeedback": "排水口卡着一小段深色纤维，像是匆忙清洗时留下的衣料线头。",
+      "weakFeedback": "你在水槽边缘发现水迹异常，但没能完整取出排水口里的残留物。"
+    },
+    {
+      "id": "window-sill",
+      "label": "窗台",
+      "position": { "x": 48, "y": 16 },
+      "attribute": "敏捷",
+      "difficulty": 4,
+      "baseApCost": 2,
+      "progressValue": 20,
+      "successFeedback": "窗锁外侧有细窄刮痕，说明有人从相邻消防梯短暂停留过。",
+      "weakFeedback": "窗台灰尘被打断，但角度判断不够稳定，线索理解不充分。"
+    },
+    {
+      "id": "suitcase",
+      "label": "行李箱",
+      "position": { "x": 22, "y": 72 },
+      "attribute": "武力",
+      "difficulty": 3,
+      "baseApCost": 2,
+      "progressValue": 17,
+      "successFeedback": "箱底夹层被暴力撬开后重新压合，里面少了一件硬质长条物。",
+      "weakFeedback": "行李箱有受力痕迹，但你没能在不破坏证物的前提下确认夹层结构。"
+    },
+    {
+      "id": "carpet-stain",
+      "label": "地毯污渍",
+      "position": { "x": 55, "y": 62 },
+      "attribute": "智力",
+      "difficulty": 4,
+      "baseApCost": 2,
+      "progressValue": 24,
+      "successFeedback": "污渍边缘被清洁剂扩散，中心仍呈规则滴落形，时间晚于房间清扫记录。",
+      "weakFeedback": "地毯确实被二次清洁过，但你暂时无法还原污渍形成顺序。"
+    },
+    {
+      "id": "door-lock",
+      "label": "门锁",
+      "position": { "x": 86, "y": 66 },
+      "attribute": "智力",
+      "difficulty": 5,
+      "baseApCost": 3,
+      "progressValue": 26,
+      "successFeedback": "门锁日志存在 43 秒的空窗，像是有人借用万能卡绕过了正常记录。",
+      "weakFeedback": "刷卡记录有断点，但缺少权限链证据，线索理解不充分。"
+    }
+  ]
+}

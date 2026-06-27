@@ -1,0 +1,157 @@
+import { Activity, Brain, Check, Footprints, Lock, Shield, Zap } from "lucide-react";
+import { useMemo, useState } from "react";
+import hotelRoom from "./data/hotelRoom.json";
+import { createInitialState, getPointApCost, resolveSearch } from "./gameLogic";
+import type { AttributeName, InvestigationPoint, SceneConfig } from "./types";
+
+const scene = hotelRoom as SceneConfig;
+
+const attributeIcons = {
+  武力: Shield,
+  智力: Brain,
+  敏捷: Footprints
+} satisfies Record<AttributeName, typeof Shield>;
+
+const outcomeText = {
+  success: "有效线索",
+  weak: "低效线索",
+  "insufficient-ap": "AP 不足",
+  "already-searched": "已搜查",
+  "case-closed": "已结案"
+};
+
+function App() {
+  const [state, setState] = useState(() => createInitialState(scene));
+  const caseClosed = state.progress >= 100;
+  const searchedSet = useMemo(() => new Set(state.searchedPointIds), [state.searchedPointIds]);
+
+  function handleSearch(point: InvestigationPoint) {
+    setState((current) => resolveSearch(current, point, scene.investigatorStats));
+  }
+
+  return (
+    <main className="shell">
+      <section className="status-bar" aria-label="侦查状态">
+        <div className="case-title">
+          <span className="case-kicker">异位追踪</span>
+          <h1>{scene.title}</h1>
+        </div>
+
+        <div className="meter-group" aria-label="侦破进度">
+          <div className="meter-label">
+            <span>侦破进度</span>
+            <strong>{state.progress}%</strong>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${state.progress}%` }} />
+          </div>
+        </div>
+
+        <div className="ap-counter" aria-label={`剩余行动点 ${state.ap}`}>
+          <Zap size={20} aria-hidden="true" />
+          <span>AP</span>
+          <strong>{state.ap}</strong>
+        </div>
+
+        <div className="stats" aria-label="警察属性">
+          {Object.entries(scene.investigatorStats).map(([name, value]) => {
+            const Icon = attributeIcons[name as AttributeName];
+            return (
+              <div className="stat-chip" key={name}>
+                <Icon size={17} aria-hidden="true" />
+                <span>{name}</span>
+                <strong>{value}</strong>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="workspace">
+        <div className="room-panel" aria-label={scene.title}>
+          <div className="room-background">
+            <div className="room-wall room-wall-top" />
+            <div className="bed" />
+            <div className="bathroom" />
+            <div className="rug" />
+            <div className="window" />
+            <div className="door" />
+
+            {scene.investigationPoints.map((point) => {
+              const searched = searchedSet.has(point.id);
+              const apCost = getPointApCost(point, scene.investigatorStats);
+              const disabled = caseClosed && !searched;
+              const AttributeIcon = attributeIcons[point.attribute];
+
+              return (
+                <button
+                  className={`hotspot ${searched ? "searched" : ""}`}
+                  key={point.id}
+                  type="button"
+                  style={{ left: `${point.position.x}%`, top: `${point.position.y}%` }}
+                  onClick={() => handleSearch(point)}
+                  disabled={disabled}
+                  aria-label={`${point.label}，${point.attribute}，消耗 ${apCost} AP`}
+                >
+                  <span className="hotspot-icon">
+                    {searched ? <Check size={16} aria-hidden="true" /> : <AttributeIcon size={16} aria-hidden="true" />}
+                  </span>
+                  <span className="hotspot-label">{point.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <aside className="evidence-panel" aria-label="证据反馈">
+          <div className={`case-state ${caseClosed ? "closed" : ""}`}>
+            <Activity size={18} aria-hidden="true" />
+            <span>{caseClosed ? "侦破完成" : "现场研判中"}</span>
+          </div>
+
+          <div className="feedback-box">
+            <span>当前反馈</span>
+            <p>{state.feedback}</p>
+          </div>
+
+          <div className="evidence-list">
+            <div className="panel-heading">
+              <h2>证据记录</h2>
+              <span>{state.events.length} 条</span>
+            </div>
+
+            {state.events.length === 0 ? (
+              <p className="empty-note">尚未发现可记录线索。</p>
+            ) : (
+              <ol>
+                {state.events
+                  .slice()
+                  .reverse()
+                  .map((event) => (
+                    <li key={`${event.turn}-${event.pointId}`}>
+                      <div className="event-head">
+                        <strong>{event.label}</strong>
+                        <span>{outcomeText[event.outcome]}</span>
+                      </div>
+                      <p>{event.feedback}</p>
+                      <div className="event-meta">
+                        <span>AP -{event.apSpent}</span>
+                        <span>进度 +{event.progressGained}%</span>
+                      </div>
+                    </li>
+                  ))}
+              </ol>
+            )}
+          </div>
+
+          <div className="scene-brief">
+            <Lock size={16} aria-hidden="true" />
+            <p>{scene.description}</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  );
+}
+
+export default App;

@@ -1,0 +1,384 @@
+﻿{
+  "id": "laundry-yard-case-02",
+  "title": "洗衣厂后院",
+  "description": "第二处现场位于停业洗衣厂后院。排水沟里有被稀释的血迹，烘干设备旁发现一名死者，现场明显经过匆忙冲洗。",
+  "initialAp": 30,
+  "initialViewId": "doorway",
+  "views": [
+    {
+      "id": "doorway",
+      "title": "洗衣厂外门",
+      "subtitle": "铁门半掩，门链被剪断。地面积水反着路灯，空气里有潮湿布料和消毒水的味道。",
+      "illustration": "door"
+    },
+    {
+      "id": "room",
+      "title": "后院全景",
+      "subtitle": "烘干机、布草车和排水沟围出一片狭窄空地。死者倒在设备旁，地面像被快速冲洗过。",
+      "parentViewId": "doorway",
+      "illustration": "room"
+    },
+    {
+      "id": "body",
+      "title": "死者俯视图",
+      "subtitle": "死者衣物湿透，身体姿势被调整过。袖口、颈部和手部保留着被忽略的细节。",
+      "parentViewId": "room",
+      "illustration": "body"
+    },
+    {
+      "id": "head-closeup",
+      "title": "头颈特写",
+      "subtitle": "头颈处有压迫痕和浅表擦伤，需要分辨真正死因与误导痕迹。",
+      "parentViewId": "body",
+      "illustration": "head"
+    },
+    {
+      "id": "under-bed",
+      "title": "设备下方",
+      "subtitle": "烘干机底部阴影很深，水流把轻物冲走，却留下了较重的东西。",
+      "parentViewId": "room",
+      "illustration": "under-bed"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "diluted-blood-origin",
+      "question": "排水沟旁的淡红水迹和泡沫边缘说明：",
+      "options": [
+        {
+          "id": "washed-after-bleeding",
+          "label": "血迹形成后被水和清洁剂快速冲洗"
+        },
+        {
+          "id": "old-rust-water",
+          "label": "只是旧管道锈水混入清洁泡沫"
+        },
+        {
+          "id": "rain-transfer",
+          "label": "雨水把远处血迹自然带到这里"
+        }
+      ],
+      "correctOptionId": "washed-after-bleeding",
+      "successFeedback": "推断成立：泡沫边缘有断续红线，说明血迹先存在，随后才被水流和清洁剂冲散。现场处理者没有足够时间把排水沟完全刷净。",
+      "failureFeedback": "推断暂时站不住脚。红色残留集中在泡沫边缘，而不是均匀混在积水里，更像后续冲洗造成的残留。",
+      "wrongApCost": 1,
+      "progressValue": 7,
+      "unlockPointIds": ["drain-filter", "bleach-bucket"]
+    },
+    {
+      "id": "neck-pressure-cause",
+      "question": "颈侧压痕深浅不均，更可能说明：",
+      "options": [
+        {
+          "id": "cloth-loop-pressure",
+          "label": "软布环绕压迫，随后被人调整过姿势"
+        },
+        {
+          "id": "single-hand-strangle",
+          "label": "单手正面掐颈留下均匀指印"
+        },
+        {
+          "id": "fall-against-machine",
+          "label": "跌倒时颈部撞到机器边缘"
+        }
+      ],
+      "correctOptionId": "cloth-loop-pressure",
+      "successFeedback": "推断成立：压痕不是清晰指印，而是宽窄不一的环状带痕。它更像软布或湿毛巾造成，后续移动尸体时又被拉歪。",
+      "failureFeedback": "推断暂时站不住脚。痕迹呈环状断续分布，不像单手掐痕，也不符合机器边缘一次撞击。",
+      "wrongApCost": 1,
+      "progressValue": 8,
+      "unlockPointIds": ["towel-fiber", "neck-knot-direction"]
+    },
+    {
+      "id": "button-thread-match",
+      "question": "死者指甲里的深色线头和设备下的断扣，最合理的关系是：",
+      "options": [
+        {
+          "id": "struggle-sleeve-tear",
+          "label": "挣扎时抓住对方袖口，线头和扣子来自同一件外套"
+        },
+        {
+          "id": "laundry-random-thread",
+          "label": "洗衣厂里普通布草自然脱落"
+        },
+        {
+          "id": "victim-own-clothes",
+          "label": "死者自己的衣物掉线，与对方无关"
+        }
+      ],
+      "correctOptionId": "struggle-sleeve-tear",
+      "successFeedback": "推断成立：线头颜色、捻向和断扣残留纤维一致。死者生前曾抓住某人的袖口，这和第一案里缺失袖扣的外围记录开始形成呼应。",
+      "failureFeedback": "推断暂时站不住脚。线头不是松散布草纤维，断面有拉扯形变，更接近挣扎中从衣物上扯落。",
+      "wrongApCost": 1,
+      "progressValue": 8,
+      "unlockPointIds": ["sleeve-drag-trace"]
+    }
+  ],
+  "investigationPoints": [
+    {
+      "id": "cut-chain",
+      "viewId": "doorway",
+      "label": "剪断门链",
+      "position": { "x": 58, "y": 48 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "门链断口很新，边缘被钳口压扁。进入者不是临时推门，而是带着工具来到这里。",
+      "unlockPointIds": ["enter-yard"]
+    },
+    {
+      "id": "muddy-footprint",
+      "viewId": "doorway",
+      "label": "泥水脚印",
+      "position": { "x": 39, "y": 76 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "脚印从侧门进入后折向后院，鞋底纹路被水冲淡，但步幅很急。"
+    },
+    {
+      "id": "gate-camera",
+      "viewId": "doorway",
+      "label": "门口摄像头",
+      "position": { "x": 73, "y": 34 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "摄像头角度被轻轻拨偏，只留下半截手臂。动作不像破坏，更像熟悉盲区的人临时调整。"
+    },
+    {
+      "id": "old-delivery-slip",
+      "viewId": "doorway",
+      "label": "旧送货单",
+      "position": { "x": 31, "y": 63 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "送货单日期是两周前，看起来用处不大。"
+    },
+    {
+      "id": "enter-yard",
+      "viewId": "doorway",
+      "label": "进入后院",
+      "position": { "x": 50, "y": 28 },
+      "kind": "navigation",
+      "apCost": 0,
+      "progressValue": 0,
+      "feedback": "你推开铁门，后院里水声还没完全停下，像有人刚刚离开。",
+      "navigateToViewId": "room",
+      "unlockViewIds": ["room"],
+      "requiredPointIds": ["cut-chain"]
+    },
+    {
+      "id": "body-entry-02",
+      "viewId": "room",
+      "label": "死者",
+      "position": { "x": 53, "y": 62 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "死者倒在烘干机旁，衣物湿透，身体像被从排水沟方向拖回设备边。",
+      "navigateToViewId": "body",
+      "unlockViewIds": ["body"]
+    },
+    {
+      "id": "machine-bottom-entry",
+      "viewId": "room",
+      "label": "设备下方",
+      "position": { "x": 27, "y": 67 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "烘干机底下有水流冲不到的阴影，里面卡着几样小东西。",
+      "navigateToViewId": "under-bed",
+      "unlockViewIds": ["under-bed"]
+    },
+    {
+      "id": "drain-blood",
+      "viewId": "room",
+      "label": "排水沟血水",
+      "position": { "x": 61, "y": 74 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "排水沟旁的水迹很淡，泡沫边缘却有断续红线。血不是自然铺开，而像被水流追着冲走。",
+      "quizId": "diluted-blood-origin"
+    },
+    {
+      "id": "bleach-bucket",
+      "viewId": "room",
+      "label": "漂白水桶",
+      "position": { "x": 78, "y": 38 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "桶底还残留温热稀释液，浓度不足以彻底消除血迹，却足够破坏一部分足迹。",
+      "requiredQuizIds": ["diluted-blood-origin"]
+    },
+    {
+      "id": "cloth-cart",
+      "viewId": "room",
+      "label": "布草车",
+      "position": { "x": 18, "y": 72 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "布草车轮印覆盖了部分泥水脚印，像被人刻意推过一次。"
+    },
+    {
+      "id": "steam-switch",
+      "viewId": "room",
+      "label": "蒸汽开关",
+      "position": { "x": 44, "y": 18 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "开关早已断电，看来这个线索没有实际意义。"
+    },
+    {
+      "id": "head-entry-02",
+      "viewId": "body",
+      "label": "头颈部",
+      "position": { "x": 48, "y": 26 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "头颈部没有大量开放伤，真正关键的痕迹集中在颈侧和发际。",
+      "navigateToViewId": "head-closeup",
+      "unlockViewIds": ["head-closeup"]
+    },
+    {
+      "id": "wet-collar",
+      "viewId": "body",
+      "label": "湿透衣领",
+      "position": { "x": 51, "y": 43 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "衣领被水浸透，但内侧仍有局部深色压痕，说明压迫发生在冲洗之前。"
+    },
+    {
+      "id": "victim-nails-02",
+      "viewId": "body",
+      "label": "指甲线头",
+      "position": { "x": 35, "y": 51 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "指甲缝里卡着一小段深色线头，末端被扯得发毛，不像死者自己的衣料自然脱落。",
+      "quizId": "button-thread-match",
+      "unlockPointIds": ["loose-button"]
+    },
+    {
+      "id": "body-pocket-note",
+      "viewId": "body",
+      "label": "湿纸条",
+      "position": { "x": 62, "y": 59 },
+      "kind": "evidence",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "纸条被水泡烂，只剩半个临时访客码。它和酒店案外围名单里的访客码格式不同。"
+    },
+    {
+      "id": "shoe-waterline",
+      "viewId": "body",
+      "label": "鞋面水线",
+      "position": { "x": 69, "y": 77 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "鞋面水线来自后院积水，暂时看不出更多意义。"
+    },
+    {
+      "id": "neck-pressure",
+      "viewId": "head-closeup",
+      "label": "颈侧压痕",
+      "position": { "x": 58, "y": 53 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "颈侧压痕宽窄不一，中段被水泡软，边缘却有生前淤血。它不像单纯跌倒造成。",
+      "quizId": "neck-pressure-cause"
+    },
+    {
+      "id": "towel-fiber",
+      "viewId": "head-closeup",
+      "label": "毛巾纤维",
+      "position": { "x": 42, "y": 38 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "发际和颈侧夹着白色毛巾纤维，纤维被拉长变形，像曾经承受过强拉力。",
+      "requiredQuizIds": ["neck-pressure-cause"]
+    },
+    {
+      "id": "neck-knot-direction",
+      "viewId": "head-closeup",
+      "label": "拉扯方向",
+      "position": { "x": 64, "y": 43 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "压痕在右后侧最深，说明施力点更可能来自死者身后偏右。这个站位和后院入口方向能对上。",
+      "requiredQuizIds": ["neck-pressure-cause"]
+    },
+    {
+      "id": "old-scald-mark",
+      "viewId": "head-closeup",
+      "label": "旧烫痕",
+      "position": { "x": 46, "y": 64 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "这是旧烫痕，颜色已经稳定，看起来用处不大。"
+    },
+    {
+      "id": "drain-filter",
+      "viewId": "under-bed",
+      "label": "排水滤网",
+      "position": { "x": 42, "y": 52 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "滤网里卡着细小血凝块和灰白纤维，说明冲洗动作没有完全成功。",
+      "requiredQuizIds": ["diluted-blood-origin"]
+    },
+    {
+      "id": "loose-button",
+      "viewId": "under-bed",
+      "label": "断扣",
+      "position": { "x": 57, "y": 47 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "断扣卡在机器脚边，扣眼里还残留深色线头。它不像洗衣厂旧物，更像刚从衣物上被扯下。",
+      "requiredPointIds": ["victim-nails-02"]
+    },
+    {
+      "id": "sleeve-drag-trace",
+      "viewId": "under-bed",
+      "label": "袖口拖痕",
+      "position": { "x": 62, "y": 62 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "机器底部有一道短短的湿布拖痕，宽度和断扣旁的线头位置相符。有人在挣脱时被死者抓住过袖口。",
+      "requiredQuizIds": ["button-thread-match"]
+    },
+    {
+      "id": "machine-trash",
+      "viewId": "under-bed",
+      "label": "机器底杂物",
+      "position": { "x": 75, "y": 56 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "只有旧纽扣和灰尘团，看来这个线索没有实际意义。"
+    }
+  ]
+}

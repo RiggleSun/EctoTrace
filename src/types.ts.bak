@@ -1,0 +1,49 @@
+export type AttributeName = "武力" | "智力" | "敏捷";
+
+export type InvestigatorStats = Record<AttributeName, number>;
+
+export type PointPosition = {
+  x: number;
+  y: number;
+};
+
+export type InvestigationPoint = {
+  id: string;
+  label: string;
+  position: PointPosition;
+  attribute: AttributeName;
+  difficulty: number;
+  baseApCost: number;
+  progressValue: number;
+  successFeedback: string;
+  weakFeedback: string;
+};
+
+export type SceneConfig = {
+  id: string;
+  title: string;
+  description: string;
+  initialAp: number;
+  investigatorStats: InvestigatorStats;
+  investigationPoints: InvestigationPoint[];
+};
+
+export type SearchOutcome = "success" | "weak" | "insufficient-ap" | "already-searched" | "case-closed";
+
+export type InvestigationEvent = {
+  turn: number;
+  pointId: string;
+  label: string;
+  apSpent: number;
+  progressGained: number;
+  outcome: SearchOutcome;
+  feedback: string;
+};
+
+export type InvestigationState = {
+  ap: number;
+  progress: number;
+  searchedPointIds: string[];
+  feedback: string;
+  events: InvestigationEvent[];
+};

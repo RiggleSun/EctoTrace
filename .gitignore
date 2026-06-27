@@ -1,0 +1,7 @@
+node_modules/
+dist/
+outputs/
+work/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,621 @@
+{
+  "id": "hotel-room-0107",
+  "title": "酒店房间 0107",
+  "description": "门锁被破坏的酒店房间。警察刚刚抵达现场，走廊灯光闪烁，房间里有一名死者，关键线索被藏在床底。",
+  "initialAp": 30,
+  "initialViewId": "doorway",
+  "views": [
+    {
+      "id": "doorway",
+      "title": "门外走廊",
+      "subtitle": "封锁线外的第一眼。门锁已经变形，门把手上残留着混杂痕迹。",
+      "illustration": "door"
+    },
+    {
+      "id": "room",
+      "title": "房间全景",
+      "subtitle": "床铺凌乱，死者倒在地面。空气里有清洁剂和铁锈味。",
+      "parentViewId": "doorway",
+      "illustration": "room"
+    },
+    {
+      "id": "body",
+      "title": "死者俯视图",
+      "subtitle": "尸体姿势不自然，衣物和手部保留着近距离线索。",
+      "parentViewId": "room",
+      "illustration": "body"
+    },
+    {
+      "id": "head-closeup",
+      "title": "头部特写",
+      "subtitle": "头部创口、发丝和皮肤压痕需要细看。",
+      "parentViewId": "body",
+      "illustration": "head"
+    },
+    {
+      "id": "under-bed",
+      "title": "床底视角",
+      "subtitle": "床底阴影里有仓皇藏入的物件和被打断的灰尘。",
+      "parentViewId": "room",
+      "illustration": "under-bed"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "blood-origin",
+      "question": "胸前喷溅和横向剐蹭混在一起，这片血迹最可能说明：",
+      "options": [
+        {
+          "id": "blunt-scrape",
+          "label": "钝器击伤后，带血钝器擦过衣服"
+        },
+        {
+          "id": "blade-splash",
+          "label": "刀具刺入后拔出造成喷溅"
+        },
+        {
+          "id": "strangle-transfer",
+          "label": "勒颈时手部血迹转移到衣服"
+        }
+      ],
+      "correctOptionId": "blunt-scrape",
+      "successFeedback": "推断成立：血点有短促喷溅，旁边又有横向拖擦边。它不像刀口渗血，更像带血钝器在第二次移动时剐蹭过衣料。头部伤口和床底凶器因此值得继续关联。",
+      "failureFeedback": "推断暂时站不住脚。喷溅点很短，剐蹭边很宽，和这个选项的受伤方式对不上。",
+      "wrongApCost": 1,
+      "progressValue": 7,
+      "unlockPointIds": [
+        "head-wound-detail",
+        "weapon-match",
+        "impact-direction"
+      ]
+    },
+    {
+      "id": "seepage-origin",
+      "question": "衣摆下缘的暗色渗出血迹，更可能指向：",
+      "options": [
+        {
+          "id": "hidden-puncture",
+          "label": "衣服下方还有一个细小刺入口"
+        },
+        {
+          "id": "floor-puddle",
+          "label": "死者倒地后蹭到了地面血泊"
+        },
+        {
+          "id": "nosebleed",
+          "label": "头面部血液顺着衣服流下"
+        }
+      ],
+      "correctOptionId": "hidden-puncture",
+      "successFeedback": "推断成立：这片血迹从衣服内侧向外晕开，边缘深、中心更暗，不像外部蹭上去。你可以翻开衣摆检查皮肤状态。",
+      "failureFeedback": "推断暂时站不住脚。渗血方向是从内向外，不像外部血泊或头面部血流造成。",
+      "wrongApCost": 1,
+      "progressValue": 6,
+      "unlockPointIds": [
+        "skin-under-clothes"
+      ]
+    },
+    {
+      "id": "skin-puncture-cause",
+      "question": "衣服下皮肤的细小伤口说明：",
+      "options": [
+        {
+          "id": "secondary-stab",
+          "label": "死者曾被细刃二次刺伤，但不是主要死因"
+        },
+        {
+          "id": "broken-glass",
+          "label": "倒地时被玻璃碎片划伤"
+        },
+        {
+          "id": "medical-mark",
+          "label": "这是急救针孔留下的痕迹"
+        }
+      ],
+      "correctOptionId": "secondary-stab",
+      "successFeedback": "推断成立：伤口窄而深，周围有生前出血反应，但出血量不足以解释现场血迹。它更像凶手补刀或确认死者状态时留下的次要伤。",
+      "failureFeedback": "推断暂时站不住脚。伤口边缘太整齐，也有生前出血反应，不像玻璃擦伤或急救痕迹。",
+      "wrongApCost": 1,
+      "progressValue": 7,
+      "unlockPointIds": [
+        "pocket-knife-trace"
+      ]
+    }
+  ],
+  "investigationPoints": [
+    {
+      "id": "broken-lock",
+      "viewId": "doorway",
+      "label": "破损门锁",
+      "position": {
+        "x": 52.2,
+        "y": 47.6
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "门锁外壳被硬物撬开，损伤方向从走廊侧向内推进。这里不像普通误开，更像有准备的强行进入。",
+      "unlockPointIds": [
+        "enter-room"
+      ]
+    },
+    {
+      "id": "door-handle",
+      "viewId": "doorway",
+      "label": "门把手",
+      "position": {
+        "x": 70.8,
+        "y": 57.3
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "门把上有两组重叠指纹：一组按压较深，另一组边缘被擦拭过。暂时只能确认它们来自不同的人。",
+      "unlockPointIds": [
+        "fingerprint-contrast"
+      ]
+    },
+    {
+      "id": "fingerprint-contrast",
+      "viewId": "doorway",
+      "label": "指纹比对",
+      "position": {
+        "x": 70.9,
+        "y": 48.6
+      },
+      "kind": "evidence",
+      "apCost": 3,
+      "progressValue": 10,
+      "feedback": "比对结果显示：深压指纹属于死者，擦拭残留不属于酒店登记人员，很可能来自凶手。",
+      "requiredPointIds": [
+        "door-handle"
+      ]
+    },
+    {
+      "id": "hallway-carpet",
+      "viewId": "doorway",
+      "label": "走廊地毯",
+      "position": {
+        "x": 68.6,
+        "y": 95.6
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "地毯上有旧水痕和清洁车轮印，看起来用处不大。"
+    },
+    {
+      "id": "card-reader",
+      "viewId": "doorway",
+      "label": "房卡感应区",
+      "position": {
+        "x": 72,
+        "y": 39.6
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "感应区没有明显破坏，但最近一次刷卡时间和报警时间之间存在短暂空窗。"
+    },
+    {
+      "id": "door-crack",
+      "viewId": "doorway",
+      "label": "门缝",
+      "position": {
+        "x": 46.2,
+        "y": 91.2
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "门缝里只有木屑和灰尘，看来这个线索没有什么实际意义。"
+    },
+    {
+      "id": "enter-room",
+      "viewId": "doorway",
+      "label": "进入房间",
+      "position": {
+        "x": 49.9,
+        "y": 25.9
+      },
+      "kind": "navigation",
+      "apCost": 0,
+      "progressValue": 0,
+      "feedback": "你推开半掩的房门，房间内部的血腥味和清洁剂气味同时涌出来。",
+      "navigateToViewId": "room",
+      "unlockViewIds": [
+        "room"
+      ],
+      "requiredPointIds": [
+        "broken-lock"
+      ]
+    },
+    {
+      "id": "body-overview",
+      "viewId": "room",
+      "label": "死者",
+      "position": {
+        "x": 67.2,
+        "y": 51
+      },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 5,
+      "feedback": "死者倒在床边，身体朝向门口，像是在短暂挣扎后失去平衡。",
+      "navigateToViewId": "body",
+      "unlockViewIds": [
+        "body"
+      ]
+    },
+    {
+      "id": "under-bed-entry",
+      "viewId": "room",
+      "label": "床底阴影",
+      "position": {
+        "x": 41.7,
+        "y": 62.2
+      },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "床底有一段灰尘被突然打断，像有人把东西仓促塞了进去。",
+      "navigateToViewId": "under-bed",
+      "unlockViewIds": [
+        "under-bed"
+      ]
+    },
+    {
+      "id": "bathroom-door",
+      "viewId": "room",
+      "label": "浴室门",
+      "position": {
+        "x": 89.9,
+        "y": 42
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "浴室门把内侧潮湿，水迹边缘很新，说明案发后有人洗过手。"
+    },
+    {
+      "id": "window-sill",
+      "viewId": "room",
+      "label": "窗台",
+      "position": {
+        "x": 40.4,
+        "y": 31.2
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 4,
+      "feedback": "窗台灰尘完整，外侧没有攀爬痕迹。凶手大概率不是从窗户离开。"
+    },
+    {
+      "id": "luggage-zone",
+      "viewId": "room",
+      "label": "行李区",
+      "position": {
+        "x": 31.6,
+        "y": 82.1
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "行李牌和衣物摆放正常，看起来用处不大。"
+    },
+    {
+      "id": "floor-blood",
+      "viewId": "room",
+      "label": "地面血迹",
+      "position": {
+        "x": 63,
+        "y": 71.3
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "地面血迹从床侧向死者位置拖开，边缘有被鞋底轻微蹭开的痕迹。"
+    },
+    {
+      "id": "head-entry",
+      "viewId": "body",
+      "label": "头部",
+      "position": {
+        "x": 56,
+        "y": 9.5
+      },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "头部靠近床角，发际线附近有不规则血痕。",
+      "navigateToViewId": "head-closeup",
+      "unlockViewIds": [
+        "head-closeup"
+      ]
+    },
+    {
+      "id": "clothes-blood",
+      "viewId": "body",
+      "label": "胸前血迹",
+      "position": {
+        "x": 65,
+        "y": 72.3
+      },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 4,
+      "feedback": "胸前血迹分成两层：靠近领口的是细短喷点，像突然受击时甩落；外侧还有一道横向剐蹭，边缘被布料纹理拉开。它不像单纯从伤口慢慢渗出，更像某个带血物体擦过衣服。",
+      "quizId": "blood-origin",
+      "unlockPointIds": [
+        "seeped-blood",
+        "blood-smear-edge"
+      ]
+    },
+    {
+      "id": "blood-smear-edge",
+      "viewId": "body",
+      "label": "剐蹭边缘",
+      "position": {
+        "x": 70.5,
+        "y": 64.4
+      },
+      "kind": "evidence",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "剐蹭边缘不是手指形状，而是一条宽窄稳定的硬边。血被布纹拖开，中间有轻微断点，像凶器边缘擦过时被衣服纽扣短暂阻挡。",
+      "requiredPointIds": [
+        "clothes-blood"
+      ]
+    },
+    {
+      "id": "seeped-blood",
+      "viewId": "body",
+      "label": "衣摆渗血",
+      "position": {
+        "x": 71.8,
+        "y": 81
+      },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 4,
+      "feedback": "衣摆下缘有一片暗色血迹，颜色比胸前喷点更深，边界从衣服内侧向外晕开。它不像被地面血泊蹭上去，更像衣服下面仍有伤口在缓慢渗血。",
+      "quizId": "seepage-origin",
+      "requiredPointIds": [
+        "clothes-blood"
+      ]
+    },
+    {
+      "id": "skin-under-clothes",
+      "viewId": "body",
+      "label": "衣下皮肤",
+      "position": {
+        "x": 88,
+        "y": 77.7
+      },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "翻开衣摆后能看到一处很小的菱形伤口，外缘整齐，周围皮肤有轻微淤青和生前出血。它太窄，不像造成主要失血的伤，却足以解释衣服内侧的暗色渗出。",
+      "quizId": "skin-puncture-cause",
+      "requiredQuizIds": [
+        "seepage-origin"
+      ]
+    },
+    {
+      "id": "pocket-knife-trace",
+      "viewId": "body",
+      "label": "窄刃痕迹",
+      "position": {
+        "x": 87.9,
+        "y": 88.1
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "口袋附近的衣料内侧有一条极细的刮痕，方向从下向上。凶手可能在钝击后用细刃确认死者状态，随后又把凶器或工具匆忙藏起。",
+      "requiredQuizIds": [
+        "skin-puncture-cause"
+      ]
+    },
+    {
+      "id": "victim-hand",
+      "viewId": "body",
+      "label": "手部",
+      "position": {
+        "x": 19.7,
+        "y": 96.2
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "指甲缝里有深色纤维，像是抓住过凶手衣料。"
+    },
+    {
+      "id": "victim-pocket",
+      "viewId": "body",
+      "label": "口袋",
+      "position": {
+        "x": 38.8,
+        "y": 96.4
+      },
+      "kind": "evidence",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "口袋里有半张被揉皱的房卡套，边角沾着清洁剂；内侧还有一道极细的红褐色划线，像窄刃曾贴着衣料滑过。",
+      "requiredQuizIds": [
+        "skin-puncture-cause"
+      ]
+    },
+    {
+      "id": "shoe-sole",
+      "viewId": "body",
+      "label": "鞋底",
+      "position": {
+        "x": 65.6,
+        "y": 97.2
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "鞋底只有普通走廊灰尘，看来这个线索没有什么实际意义。"
+    },
+    {
+      "id": "head-wound",
+      "viewId": "head-closeup",
+      "label": "头部伤口",
+      "position": {
+        "x": 67.8,
+        "y": 30
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "伤口边缘呈钝性撕裂，不像刀刃造成。这里和衣服血迹的方向能对上。"
+    },
+    {
+      "id": "head-wound-detail",
+      "viewId": "head-closeup",
+      "label": "伤口细查",
+      "position": {
+        "x": 79.9,
+        "y": 38.5
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 10,
+      "feedback": "细看能发现二次击打痕迹：第一击让死者倒向床边，第二击才造成大量出血。伤口边缘和胸前横向剐蹭的宽度接近，说明同一个钝器可能先击打、再擦过衣服。",
+      "requiredQuizIds": [
+        "blood-origin"
+      ]
+    },
+    {
+      "id": "impact-direction",
+      "viewId": "head-closeup",
+      "label": "击打方向",
+      "position": {
+        "x": 80.1,
+        "y": 47.4
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "伤口外侧的皮肤翻卷方向指向左后方，说明击打来自死者右前侧。这个角度与门口进入后的站位吻合，也解释了为什么胸前会留下斜向剐蹭。",
+      "requiredQuizIds": [
+        "blood-origin"
+      ]
+    },
+    {
+      "id": "hair-fiber",
+      "viewId": "head-closeup",
+      "label": "发丝纤维",
+      "position": {
+        "x": 22.7,
+        "y": 31.2
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "发丝中夹着一根深色合成纤维，和死者手部指甲里的纤维颜色接近。"
+    },
+    {
+      "id": "skin-pressure",
+      "viewId": "head-closeup",
+      "label": "皮肤压痕",
+      "position": {
+        "x": 78.5,
+        "y": 72.3
+      },
+      "kind": "evidence",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "压痕很浅，说明死者倒地后头部曾短暂贴住床架边缘。"
+    },
+    {
+      "id": "old-scratch",
+      "viewId": "head-closeup",
+      "label": "旧擦伤",
+      "position": {
+        "x": 39.2,
+        "y": 91.6
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "这是已经结痂的旧擦伤，看起来用处不大。"
+    },
+    {
+      "id": "hidden-weapon",
+      "viewId": "under-bed",
+      "label": "藏起的凶器",
+      "position": {
+        "x": 65.4,
+        "y": 59.7
+      },
+      "kind": "evidence",
+      "apCost": 3,
+      "progressValue": 12,
+      "feedback": "床底有一根沉重的金属摆件，边缘残留血迹。它被仓促推入阴影，位置和逃离路线一致。"
+    },
+    {
+      "id": "weapon-match",
+      "viewId": "under-bed",
+      "label": "凶器关联",
+      "position": {
+        "x": 64.4,
+        "y": 50.5
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 9,
+      "feedback": "凶器边缘弧度与头部伤口吻合，凹陷边缘还残留织物纤维。它能同时解释头部钝伤和胸前那道横向带血剐蹭。",
+      "requiredQuizIds": [
+        "blood-origin"
+      ]
+    },
+    {
+      "id": "drag-mark",
+      "viewId": "under-bed",
+      "label": "拖拽痕",
+      "position": {
+        "x": 91.4,
+        "y": 75.7
+      },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "拖拽痕从床边向内，末端停在凶器旁，说明藏匿动作非常匆忙。"
+    },
+    {
+      "id": "dust-break",
+      "viewId": "under-bed",
+      "label": "灰尘断层",
+      "position": {
+        "x": 18.7,
+        "y": 80.6
+      },
+      "kind": "evidence",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "灰尘断层很新，和凶器被推入的轨迹重合。"
+    },
+    {
+      "id": "under-bed-trash",
+      "viewId": "under-bed",
+      "label": "床底杂物",
+      "position": {
+        "x": 16.6,
+        "y": 36.8
+      },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "只有酒店拖鞋包装和旧票据，看来这个线索没有什么实际意义。"
+    }
+  ]
+}

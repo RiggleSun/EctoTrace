@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { createInitialState, resolveSearch } from "./gameLogic";
+import type { InvestigationPoint, SceneConfig } from "./types";
+
+const point: InvestigationPoint = {
+  id: "desk",
+  label: "书桌",
+  position: { x: 50, y: 50 },
+  attribute: "智力",
+  difficulty: 3,
+  baseApCost: 2,
+  progressValue: 30,
+  successFeedback: "完整线索",
+  weakFeedback: "线索理解不充分"
+};
+
+const scene: SceneConfig = {
+  id: "test-scene",
+  title: "测试现场",
+  description: "测试",
+  initialAp: 10,
+  investigatorStats: {
+    武力: 2,
+    智力: 4,
+    敏捷: 3
+  },
+  investigationPoints: [point]
+};
+
+describe("resolveSearch", () => {
+  it("uses base AP and full progress when the matching attribute is strong enough", () => {
+    const next = resolveSearch(createInitialState(scene), point, scene.investigatorStats);
+
+    expect(next.ap).toBe(8);
+    expect(next.progress).toBe(30);
+    expect(next.events[0]).toMatchObject({
+      outcome: "success",
+      apSpent: 2,
+      progressGained: 30
+    });
+  });
+
+  it("adds one AP penalty and gives half progress when the matching attribute is weak", () => {
+    const next = resolveSearch(createInitialState(scene), { ...point, difficulty: 5 }, scene.investigatorStats);
+
+    expect(next.ap).toBe(7);
+    expect(next.progress).toBe(15);
+    expect(next.feedback).toContain("线索理解不充分");
+    expect(next.events[0]).toMatchObject({
+      outcome: "weak",
+      apSpent: 3,
+      progressGained: 15
+    });
+  });
+
+  it("does not change AP or progress when AP is insufficient", () => {
+    const state = { ...createInitialState(scene), ap: 1 };
+    const next = resolveSearch(state, point, scene.investigatorStats);
+
+    expect(next.ap).toBe(1);
+    expect(next.progress).toBe(0);
+    expect(next.searchedPointIds).toEqual([]);
+    expect(next.events[0].outcome).toBe("insufficient-ap");
+  });
+
+  it("does not settle the same point twice", () => {
+    const once = resolveSearch(createInitialState(scene), point, scene.investigatorStats);
+    const twice = resolveSearch(once, point, scene.investigatorStats);
+
+    expect(twice.ap).toBe(8);
+    expect(twice.progress).toBe(30);
+    expect(twice.searchedPointIds).toEqual(["desk"]);
+    expect(twice.events[1].outcome).toBe("already-searched");
+  });
+
+  it("caps progress at 100 and keeps AP above zero", () => {
+    const highValuePoint = { ...point, progressValue: 130, baseApCost: 10 };
+    const next = resolveSearch(createInitialState(scene), highValuePoint, scene.investigatorStats);
+
+    expect(next.ap).toBe(0);
+    expect(next.progress).toBe(100);
+    expect(next.feedback).toContain("侦破链条已经闭合");
+  });
+});

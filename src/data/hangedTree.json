@@ -1,0 +1,335 @@
+﻿{
+  "id": "hanged-tree-case-03",
+  "title": "海湾树下",
+  "description": "第三处现场在废弃海湾边的树下。死者半裸吊在树上，脚下散落衣物、酒瓶和被踩碎的警示牌，现场被布置得像一场粗暴的公开羞辱。",
+  "initialAp": 30,
+  "initialViewId": "doorway",
+  "views": [
+    {
+      "id": "doorway",
+      "title": "海湾入口",
+      "subtitle": "废弃海湾边的铁栅门敞开，树影压在湿冷地面上。远处能看到一具半裸尸体吊在树下。",
+      "illustration": "door"
+    },
+    {
+      "id": "room",
+      "title": "树下现场",
+      "subtitle": "死者被吊在树上，脚下有凌乱衣物、空酒瓶和被拖拽过的泥痕。现场像被故意摆给人看。",
+      "parentViewId": "doorway",
+      "illustration": "room"
+    },
+    {
+      "id": "body",
+      "title": "吊尸俯视线索",
+      "subtitle": "身体半裸，皮肤上有泥水、擦伤和几处不属于悬挂本身的压痕。",
+      "parentViewId": "room",
+      "illustration": "body"
+    },
+    {
+      "id": "head-closeup",
+      "title": "颈部特写",
+      "subtitle": "绳结、勒沟和面部状态需要分辨：死亡发生在悬挂之前，还是之后。",
+      "parentViewId": "body",
+      "illustration": "head"
+    },
+    {
+      "id": "under-bed",
+      "title": "树根阴影",
+      "subtitle": "树根下方有被泥盖住的痕迹。重物、绳纤维和脚印在阴影里交错。",
+      "parentViewId": "room",
+      "illustration": "under-bed"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "hanging-timing",
+      "question": "颈部勒沟和脚下泥痕放在一起看，最可能说明：",
+      "options": [
+        { "id": "postmortem-display", "label": "死者先被控制或杀害，随后被吊起展示" },
+        { "id": "self-hanging", "label": "死者自行攀树后上吊" },
+        { "id": "fall-after-hanging", "label": "悬挂后挣扎坠落又被重新吊起" }
+      ],
+      "correctOptionId": "postmortem-display",
+      "successFeedback": "推断成立：勒沟边缘缺少完整生前反应，脚下也没有足以支撑自行攀爬的踩踏链。悬挂更像案后摆放，用来制造公开羞辱和误导。",
+      "failureFeedback": "推断暂时站不住脚。脚下泥痕不是攀爬形成，勒沟也不像完整生前悬挂造成。",
+      "wrongApCost": 1,
+      "progressValue": 8,
+      "unlockPointIds": ["rope-knot-detail", "display-angle"]
+    },
+    {
+      "id": "clothing-staging",
+      "question": "散落衣物的泥水分布更可能指向：",
+      "options": [
+        { "id": "staged-humiliation", "label": "衣物在死后被剥下并重新散放，制造羞辱场面" },
+        { "id": "victim-undressed", "label": "死者生前主动脱衣后走到树下" },
+        { "id": "random-vagrants", "label": "衣物来自其他流浪者，与案件无关" }
+      ],
+      "correctOptionId": "staged-humiliation",
+      "successFeedback": "推断成立：衣物内侧更干，外侧泥点方向一致，说明它们不是自然脱下，而是在同一方向被扔散。布置感太强。",
+      "failureFeedback": "推断暂时站不住脚。衣物不是随机堆积，泥点方向和折痕说明它们被统一处理过。",
+      "wrongApCost": 1,
+      "progressValue": 7,
+      "unlockPointIds": ["folded-shirt-edge", "pocket-token"]
+    },
+    {
+      "id": "two-person-hoist",
+      "question": "树干擦痕、绳索角度和地面脚印一起看，最合理的判断是：",
+      "options": [
+        { "id": "two-actor-lift", "label": "至少两人参与：一人负责提升，一人负责稳定或处理现场" },
+        { "id": "single-strong-person", "label": "一名力量很强的人独自完成所有动作" },
+        { "id": "mechanical-winch", "label": "现场使用了固定绞盘装置" }
+      ],
+      "correctOptionId": "two-actor-lift",
+      "successFeedback": "推断成立：树干上有两组高度不同的绳擦痕，脚印一组靠近树干，一组在外侧稳定身体。这个现场开始把直接伤害与案后布置两条链合到一起。",
+      "failureFeedback": "推断暂时站不住脚。没有绞盘固定点，单人完成会留下更集中的踩踏和拉拽痕。",
+      "wrongApCost": 1,
+      "progressValue": 9,
+      "unlockPointIds": ["second-footprint", "rope-fiber-match"]
+    }
+  ],
+  "investigationPoints": [
+    {
+      "id": "open-gate",
+      "viewId": "doorway",
+      "label": "敞开的铁栅门",
+      "position": { "x": 58, "y": 48 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "铁栅门没有被撬开，锁舌上却有新鲜擦痕。有人提前处理过入口，让现场看起来像任何人都能进入。",
+      "unlockPointIds": ["enter-tree-scene"]
+    },
+    {
+      "id": "warning-sign",
+      "viewId": "doorway",
+      "label": "碎裂警示牌",
+      "position": { "x": 35, "y": 75 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 4,
+      "feedback": "警示牌被踩碎，裂口沾着湿泥。它不是风吹倒的，更像有人拖动重物时踩断。"
+    },
+    {
+      "id": "bay-bottle",
+      "viewId": "doorway",
+      "label": "入口酒瓶",
+      "position": { "x": 72, "y": 36 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "酒瓶上只有旧指纹和海风留下的盐渍，看起来用处不大。"
+    },
+    {
+      "id": "enter-tree-scene",
+      "viewId": "doorway",
+      "label": "靠近树下",
+      "position": { "x": 50, "y": 27 },
+      "kind": "navigation",
+      "apCost": 0,
+      "progressValue": 0,
+      "feedback": "你穿过栅门，树枝在风里轻轻摇晃。尸体的影子在地面上断断续续。",
+      "navigateToViewId": "room",
+      "unlockViewIds": ["room"],
+      "requiredPointIds": ["open-gate"]
+    },
+    {
+      "id": "hanged-body-entry",
+      "viewId": "room",
+      "label": "吊着的死者",
+      "position": { "x": 52, "y": 58 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 4,
+      "feedback": "死者半裸吊在树下，身体高度不自然，脚尖离地很近。这里更像被布置好的景象。",
+      "navigateToViewId": "body",
+      "unlockViewIds": ["body"]
+    },
+    {
+      "id": "tree-root-entry",
+      "viewId": "room",
+      "label": "树根阴影",
+      "position": { "x": 29, "y": 68 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "树根下泥土被翻过，阴影里有绳屑和半枚鞋印。",
+      "navigateToViewId": "under-bed",
+      "unlockViewIds": ["under-bed"]
+    },
+    {
+      "id": "ground-mud",
+      "viewId": "room",
+      "label": "脚下泥痕",
+      "position": { "x": 58, "y": 73 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "脚下泥痕不是向上攀爬形成，而是从外侧拖到树下。泥里还有一段鞋跟急停的弧线。",
+      "quizId": "hanging-timing"
+    },
+    {
+      "id": "scattered-clothes",
+      "viewId": "room",
+      "label": "散落衣物",
+      "position": { "x": 78, "y": 39 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "衣物散在尸体周围，外侧沾泥，内侧却相对干。摆放方向像被同一只手从尸体旁扔开。",
+      "quizId": "clothing-staging"
+    },
+    {
+      "id": "empty-flask",
+      "viewId": "room",
+      "label": "空酒壶",
+      "position": { "x": 18, "y": 72 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "酒壶是旧物，瓶口没有新鲜唾液反应，看来这个线索没有实际意义。"
+    },
+    {
+      "id": "neck-entry-03",
+      "viewId": "body",
+      "label": "颈部",
+      "position": { "x": 48, "y": 26 },
+      "kind": "navigation",
+      "apCost": 1,
+      "progressValue": 3,
+      "feedback": "颈部勒沟不完整，绳结位置也不符合单纯自缢。需要更近看。",
+      "navigateToViewId": "head-closeup",
+      "unlockViewIds": ["head-closeup"]
+    },
+    {
+      "id": "skin-mud",
+      "viewId": "body",
+      "label": "皮肤泥水",
+      "position": { "x": 51, "y": 45 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "泥水集中在背侧和腿侧，正面反而干净。死者可能先被放倒处理，再被吊起。"
+    },
+    {
+      "id": "wrist-pressure",
+      "viewId": "body",
+      "label": "手腕压痕",
+      "position": { "x": 36, "y": 52 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "手腕有浅色环状压痕，但没有绳索留在现场。有人曾经短暂束缚过死者，随后取走工具。"
+    },
+    {
+      "id": "folded-shirt-edge",
+      "viewId": "body",
+      "label": "衣角折痕",
+      "position": { "x": 62, "y": 58 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 5,
+      "feedback": "衣角折痕方向一致，说明衣物不是挣扎中脱落，而是被人折起、抓住，再扔开。",
+      "requiredQuizIds": ["clothing-staging"]
+    },
+    {
+      "id": "pocket-token",
+      "viewId": "body",
+      "label": "口袋金属牌",
+      "position": { "x": 66, "y": 62 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "口袋里有一枚旧寄存牌，编号和第一案外围记录里的临时储物查询相互呼应。",
+      "requiredQuizIds": ["clothing-staging"]
+    },
+    {
+      "id": "rope-groove",
+      "viewId": "head-closeup",
+      "label": "勒沟边缘",
+      "position": { "x": 58, "y": 53 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "勒沟边缘断续，局部没有充分生前反应。它更像死亡后不久被吊起时形成的压痕。"
+    },
+    {
+      "id": "rope-knot-detail",
+      "viewId": "head-closeup",
+      "label": "绳结细查",
+      "position": { "x": 42, "y": 39 },
+      "kind": "quiz-trigger",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "绳结不是常见自缢结，尾端绕过树干又折回，像有人在外侧拉住并固定。",
+      "quizId": "two-person-hoist",
+      "requiredQuizIds": ["hanging-timing"]
+    },
+    {
+      "id": "display-angle",
+      "viewId": "head-closeup",
+      "label": "展示角度",
+      "position": { "x": 65, "y": 44 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 7,
+      "feedback": "尸体朝向入口，正好能被第一眼看见。这个角度不像仓促藏尸，更像故意公开。",
+      "requiredQuizIds": ["hanging-timing"]
+    },
+    {
+      "id": "face-old-cut",
+      "viewId": "head-closeup",
+      "label": "面部旧伤",
+      "position": { "x": 46, "y": 64 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "这处旧伤已经结痂，和死亡时间对不上，看起来用处不大。"
+    },
+    {
+      "id": "rope-fiber-match",
+      "viewId": "under-bed",
+      "label": "绳纤维比对",
+      "position": { "x": 43, "y": 52 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "树根下的绳屑与颈部绳索一致，末端还混有白色毛巾纤维，和第二案的压迫工具形成连续线索。",
+      "requiredQuizIds": ["two-person-hoist"]
+    },
+    {
+      "id": "second-footprint",
+      "viewId": "under-bed",
+      "label": "第二组脚印",
+      "position": { "x": 58, "y": 48 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 8,
+      "feedback": "外侧还有一组更轻的脚印，停在尸体侧后方。它不像负责拉绳的人，更像在调整衣物和现场朝向。",
+      "requiredQuizIds": ["two-person-hoist"]
+    },
+    {
+      "id": "drag-stop-mark",
+      "viewId": "under-bed",
+      "label": "拖拽停止点",
+      "position": { "x": 62, "y": 64 },
+      "kind": "evidence",
+      "apCost": 2,
+      "progressValue": 6,
+      "feedback": "拖拽痕在树根前突然停止，随后出现两组脚印。说明尸体是在这里被抬起，而不是一路拖到悬挂高度。"
+    },
+    {
+      "id": "root-trash",
+      "viewId": "under-bed",
+      "label": "树根杂物",
+      "position": { "x": 75, "y": 56 },
+      "kind": "junk",
+      "apCost": 1,
+      "progressValue": 0,
+      "isJunk": true,
+      "feedback": "只有旧烟蒂和落叶，看来这个线索没有实际意义。"
+    }
+  ]
+}

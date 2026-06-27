@@ -1,0 +1,106 @@
+import type {
+  InvestigationEvent,
+  InvestigationPoint,
+  InvestigationState,
+  InvestigatorStats,
+  SceneConfig,
+  SearchOutcome
+} from "./types";
+
+const WEAK_PROGRESS_MULTIPLIER = 0.5;
+const WEAK_AP_PENALTY = 1;
+
+export function createInitialState(scene: SceneConfig): InvestigationState {
+  return {
+    ap: scene.initialAp,
+    progress: 0,
+    searchedPointIds: [],
+    feedback: "现场已封锁。请选择一个可疑位置开始搜查。",
+    events: []
+  };
+}
+
+export function getPointApCost(point: InvestigationPoint, stats: InvestigatorStats): number {
+  const isStrongEnough = stats[point.attribute] >= point.difficulty;
+  return point.baseApCost + (isStrongEnough ? 0 : WEAK_AP_PENALTY);
+}
+
+export function resolveSearch(
+  state: InvestigationState,
+  point: InvestigationPoint,
+  stats: InvestigatorStats
+): InvestigationState {
+  if (state.progress >= 100) {
+    return appendEvent(state, point, "case-closed", 0, 0, "案件脉络已经闭合，剩余现场只保留查看。");
+  }
+
+  if (state.searchedPointIds.includes(point.id)) {
+    const previous = [...state.events].reverse().find((event) => event.pointId === point.id);
+    return appendEvent(
+      state,
+      point,
+      "already-searched",
+      0,
+      0,
+      previous?.feedback ?? "这个位置已经搜查过，没有新的发现。"
+    );
+  }
+
+  const apCost = getPointApCost(point, stats);
+  if (state.ap < apCost) {
+    return appendEvent(state, point, "insufficient-ap", 0, 0, "行动点不足，无法继续执行这次搜查。");
+  }
+
+  const isStrongEnough = stats[point.attribute] >= point.difficulty;
+  const progressGained = isStrongEnough
+    ? point.progressValue
+    : Math.ceil(point.progressValue * WEAK_PROGRESS_MULTIPLIER);
+  const outcome: SearchOutcome = isStrongEnough ? "success" : "weak";
+  const feedback = isStrongEnough ? point.successFeedback : point.weakFeedback;
+
+  const nextProgress = clampProgress(state.progress + progressGained);
+  const closingNote = nextProgress >= 100 ? " 侦破链条已经闭合。" : "";
+
+  return appendEvent(
+    {
+      ...state,
+      ap: Math.max(0, state.ap - apCost),
+      progress: nextProgress,
+      searchedPointIds: [...state.searchedPointIds, point.id]
+    },
+    point,
+    outcome,
+    apCost,
+    progressGained,
+    `${feedback}${closingNote}`
+  );
+}
+
+function appendEvent(
+  state: InvestigationState,
+  point: InvestigationPoint,
+  outcome: SearchOutcome,
+  apSpent: number,
+  progressGained: number,
+  feedback: string
+): InvestigationState {
+  const event: InvestigationEvent = {
+    turn: state.events.length + 1,
+    pointId: point.id,
+    label: point.label,
+    apSpent,
+    progressGained,
+    outcome,
+    feedback
+  };
+
+  return {
+    ...state,
+    feedback,
+    events: [...state.events, event]
+  };
+}
+
+function clampProgress(progress: number): number {
+  return Math.min(100, Math.max(0, progress));
+}
