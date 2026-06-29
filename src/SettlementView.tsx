@@ -12,6 +12,7 @@ import {
   type WatchSelections
 } from "./settlement";
 import type { InvestigationState, SceneConfig } from "./types";
+import { useViewportMode } from "./useViewportMode";
 
 type SettlementViewProps = {
   caseNumber: CaseNumber;
@@ -25,6 +26,7 @@ type SettlementViewProps = {
 const watchLimit = 4;
 
 export function SettlementView({ caseNumber, scene, state, watchSelections, onConfirmWatch, onStartInterrogation }: SettlementViewProps) {
+  const layoutMode = useViewportMode();
   const [labProgress, setLabProgress] = useState(0);
   const caseSubjects = useMemo(() => getCaseSubjects(caseNumber, watchSelections), [caseNumber, watchSelections]);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(caseSubjects[0]?.id ?? subjects[0].id);
@@ -68,7 +70,7 @@ export function SettlementView({ caseNumber, scene, state, watchSelections, onCo
   }
 
   return (
-    <main className="settlement-shell">
+    <main className={`settlement-shell layout-${layoutMode}`}>
       <section className="settlement-hero">
         <div>
           <span>第 {caseNumber}/3 案 · 案件移交</span>

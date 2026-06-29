@@ -1,10 +1,16 @@
 ﻿import { ArrowLeft, Check, DoorOpen, FileText, Lightbulb, Search, Sparkles, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import hotelDoorOutsideImage from "../assets/images/case/case_hotel/C_H_Door_Outside_01.jpg";
+import hotelDoorOutsideImage from "../assets/images/case/case_hotel/C_H_Door_Outside_03.png";
 import hotelRoomBedUnderImage from "../assets/images/case/case_hotel/C_H_Room_Bed_Under_01.png";
-import hotelRoomBodyHeadImage from "../assets/images/case/case_hotel/C_H_Room_Body_Head_01.png";
-import hotelRoomBodyUpperImage from "../assets/images/case/case_hotel/C_H_Room_Body_Upper_01.png";
-import hotelRoomMainImage from "../assets/images/case/case_hotel/C_H_Room_Main_01.png";
+import hotelRoomBodyHeadImage from "../assets/images/case/case_hotel/C_H_Room_Body_Head_02.png";
+import hotelRoomBodyUpperImage from "../assets/images/case/case_hotel/C_H_Room_Body_Upper_02.png";
+import hotelRoomMainImage from "../assets/images/case/case_hotel/C_H_Room_Main_03.png";
+import laundryDoorOutsideImage from "../assets/images/case/case_laundry/C_L_Door_Outside_01.png";
+import laundryRoomBodyHeadImage from "../assets/images/case/case_laundry/C_L_Room_Body_Head_01.png";
+import laundryRoomBodyUpperImage from "../assets/images/case/case_laundry/C_L_Room_Body_Upper_01.png";
+import laundryRoomMachineUnderImage from "../assets/images/case/case_laundry/C_L_Room_Machine_Under_01.png";
+import laundryYardMainImage from "../assets/images/case/case_laundry/C_L_Yard_Main_01.png";
+import titleMainImage from "../assets/images/title/T_Title_Main_01.png";
 import { CaseEndBanner } from "./CaseEndBanner";
 import { CityTrackingView } from "./CityTrackingView";
 import hotelRoom from "./data/hotelRoom.json";
@@ -15,6 +21,7 @@ import { InterrogationView } from "./InterrogationView";
 import { SettlementView } from "./SettlementView";
 import type { CaseNumber, WatchSelections } from "./settlement";
 import type { EventOutcome, InvestigationEvent, InvestigationPoint, SceneConfig, ViewId } from "./types";
+import { useViewportMode } from "./useViewportMode";
 
 const scenesByCase = {
   1: hotelRoom as SceneConfig,
@@ -76,9 +83,23 @@ const hotelSceneImages: Record<ViewId, string> = {
   "under-bed": hotelRoomBedUnderImage
 };
 
+const laundrySceneImages: Record<ViewId, string> = {
+  doorway: laundryDoorOutsideImage,
+  room: laundryYardMainImage,
+  body: laundryRoomBodyUpperImage,
+  "head-closeup": laundryRoomBodyHeadImage,
+  "under-bed": laundryRoomMachineUnderImage
+};
+
+const sceneImagesByCase: Partial<Record<CaseNumber, Record<ViewId, string>>> = {
+  1: hotelSceneImages,
+  2: laundrySceneImages
+};
+
 const EDITOR_STORAGE_KEY = "ectotrace-scene-position-overrides";
 
 type ScenePositionOverrides = Partial<Record<CaseNumber, Record<string, { x: number; y: number }>>>;
+type PlayablePhase = "investigation" | "case-ended" | "settlement" | "interrogation" | "city-tracking" | "next-case";
 
 function buildAutofilledWatchSelections(targetCase: CaseNumber): WatchSelections {
   const selections: WatchSelections = {};
@@ -157,12 +178,76 @@ function persistSceneOverrides(overrides: ScenePositionOverrides) {
   window.localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(overrides));
 }
 
+async function saveCaseLayoutToSource(caseNumber: CaseNumber, positions: Record<string, { x: number; y: number }>) {
+  const response = await fetch("/__ectotrace/save-case-layout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ caseNumber, positions })
+  });
+  const result = (await response.json()) as { ok?: boolean; fileName?: string; updatedCount?: number; error?: string };
+  if (!response.ok || !result.ok) {
+    throw new Error(result.error ?? "写入案件 JSON 失败。");
+  }
+  return result;
+}
+
+function GameTitleScreen({
+  layoutMode,
+  titleMessage,
+  onBreakCrime,
+}: {
+  layoutMode: "desktop" | "compact-desktop" | "mobile-landscape";
+  titleMessage: string;
+  onBreakCrime: () => void;
+}) {
+  return (
+    <main className={`title-shell layout-${layoutMode}`}>
+      <div className="title-viewport">
+        <img className="title-background-image" src={titleMainImage} alt="" aria-hidden="true" />
+        <section className="title-screen" aria-label="游戏标题">
+          <div className="title-screen-copy">
+            <span className="title-screen-kicker">Interactive Crime Scene Investigation</span>
+            <h1>ECTO TRACE</h1>
+            <p className="title-screen-subtitle">异步追踪</p>
+            <p className="title-screen-description">{titleMessage}</p>
+
+            <div className="title-menu" role="group" aria-label="开始菜单">
+              <button type="button" disabled>
+                新开始
+              </button>
+              <button type="button" disabled>
+                继续
+              </button>
+              <button type="button" disabled>
+                寻求刺激
+              </button>
+              <button type="button" onClick={onBreakCrime}>
+                侦破罪恶
+              </button>
+              <button type="button" disabled>
+                档案室
+              </button>
+              <button type="button" disabled>
+                设置
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 function App() {
+  const layoutMode = useViewportMode();
+  const isMobileLandscape = layoutMode === "mobile-landscape";
   const [sceneOverrides, setSceneOverrides] = useState<ScenePositionOverrides>(() => loadSceneOverrides());
   const [sceneConfigs, setSceneConfigs] = useState<Record<CaseNumber, SceneConfig>>(() => applySceneOverrides(loadSceneOverrides()));
   const [caseNumber, setCaseNumber] = useState<CaseNumber>(1);
-  const [phase, setPhase] = useState<AppPhase>("investigation");
+  const [phase, setPhase] = useState<AppPhase | "title">("title");
+  const [resumePhase, setResumePhase] = useState<PlayablePhase>();
   const scene = sceneConfigs[caseNumber];
+  const sceneImages = sceneImagesByCase[caseNumber];
   const [state, setState] = useState(() => createInitialState(applySceneOverrides(loadSceneOverrides())[1]));
   const [watchSelections, setWatchSelections] = useState<WatchSelections>({});
   const [editorMode, setEditorMode] = useState(false);
@@ -170,6 +255,8 @@ function App() {
   const [draftPositions, setDraftPositions] = useState<Record<string, { x: number; y: number }>>({});
   const [exportedCaseJson, setExportedCaseJson] = useState("");
   const [exportStatus, setExportStatus] = useState("");
+  const [titleMessage, setTitleMessage] = useState("把三起命案拆开重看，在断裂的时间线里抓住真正的凶手。");
+  const [mobileSidebarTab, setMobileSidebarTab] = useState<"feedback" | "quiz" | "evidence" | "brief">("feedback");
   const currentView = getCurrentView(scene, state);
   const visiblePoints = getVisiblePoints(scene, state);
   const editorPoints = useMemo(() => scene.investigationPoints.filter((point) => point.viewId === currentView.id), [scene, currentView.id]);
@@ -200,10 +287,27 @@ function App() {
   }, [investigationEnded, phase]);
 
   useEffect(() => {
+    if (phase !== "title") {
+      setResumePhase(phase);
+    }
+  }, [phase]);
+
+  useEffect(() => {
     if (!editorMode) {
       setDraggingPointId(undefined);
     }
   }, [editorMode]);
+
+  useEffect(() => {
+    if (activeQuiz && isMobileLandscape) {
+      setMobileSidebarTab("quiz");
+      return;
+    }
+
+    if (!activeQuiz && mobileSidebarTab === "quiz") {
+      setMobileSidebarTab("feedback");
+    }
+  }, [activeQuiz, isMobileLandscape, mobileSidebarTab]);
 
   function handlePoint(point: InvestigationPoint) {
     if (editorMode) return;
@@ -214,11 +318,21 @@ function App() {
     if (parentView) setState((current) => changeView(scene, current, parentView.id));
   }
 
+  function startNewGame() {
+    setCaseNumber(1);
+    setEditorMode(false);
+    setWatchSelections({});
+    setState(createInitialState(sceneConfigs[1]));
+    setTitleMessage("新的案卷已经展开。从第一现场开始，把每一道误导重新拨开。");
+    setPhase("investigation");
+  }
+
   function jumpToCase(targetCase: CaseNumber) {
     setCaseNumber(targetCase);
     setEditorMode(false);
     setState(createInitialState(sceneConfigs[targetCase]));
     setWatchSelections(buildAutofilledWatchSelections(targetCase));
+    setTitleMessage(targetCase === 2 ? "你跳过了最初的犹疑，直接踏进第二案的湿冷后院。" : "案卷已翻到新的节点，继续向前。");
     setPhase("investigation");
   }
 
@@ -227,7 +341,14 @@ function App() {
     setEditorMode(false);
     setState(buildDirectInterrogationState(sceneConfigs[3]));
     setWatchSelections(buildAutofilledWatchSelections(3));
+    setTitleMessage("所有证据被压缩成最后一张牌桌，直接进入最终审讯。");
     setPhase("interrogation");
+  }
+
+  function returnToTitle() {
+    setEditorMode(false);
+    setTitleMessage("案卷暂时合上了。你可以继续当前进度，或者从头再走一遍。");
+    setPhase("title");
   }
 
   function enterEditorMode() {
@@ -242,7 +363,7 @@ function App() {
     setDraggingPointId(undefined);
   }
 
-  function saveEditorLayout(exitAfterSave: boolean) {
+  async function saveEditorLayout(exitAfterSave: boolean) {
     const updatedScene: SceneConfig = {
       ...scene,
       investigationPoints: scene.investigationPoints.map((point) => ({
@@ -259,6 +380,15 @@ function App() {
     persistSceneOverrides(nextOverrides);
     setSceneOverrides(nextOverrides);
     setSceneConfigs((current) => ({ ...current, [caseNumber]: updatedScene }));
+    setExportedCaseJson("");
+    setExportStatus("坐标已保存到当前浏览器，正在写入案件 JSON...");
+    try {
+      const result = await saveCaseLayoutToSource(caseNumber, buildScenePositionOverrides(updatedScene));
+      setExportStatus(`已写入 src/data/${result.fileName}，更新 ${result.updatedCount ?? 0} 个热点坐标。`);
+    } catch (error) {
+      setExportStatus(error instanceof Error ? `当前浏览器已生效，但写入源码失败：${error.message}` : "当前浏览器已生效，但写入源码失败。");
+    }
+
     if (exitAfterSave) {
       setEditorMode(false);
       setDraggingPointId(undefined);
@@ -325,6 +455,16 @@ function App() {
     }
   }
 
+  if (phase === "title") {
+    return (
+      <GameTitleScreen
+        layoutMode={layoutMode}
+        titleMessage={titleMessage}
+        onBreakCrime={startNewGame}
+      />
+    );
+  }
+
   if (phase === "case-ended") {
     return <CaseEndBanner reason={endReason} progress={state.progress} evidenceCount={state.events.length} onContinue={() => setPhase("settlement")} />;
   }
@@ -346,7 +486,7 @@ function App() {
   }
 
   if (phase === "interrogation") {
-    return <InterrogationView state={state} watchSelections={watchSelections} />;
+    return <InterrogationView state={state} watchSelections={watchSelections} onReturnToTitle={returnToTitle} />;
   }
   if (phase === "city-tracking") {
     return (
@@ -370,7 +510,7 @@ function App() {
   }
 
   return (
-    <main className="shell">
+    <main className={`shell layout-${layoutMode}`}>
       <section className="topbar" aria-label="侦查状态">
         <div className="brand-block">
           <span>异位追踪</span>
@@ -395,50 +535,55 @@ function App() {
       </section>
 
       <section className="app-workbench">
-        <aside className="developer-toolbar" aria-label="开发者工具栏">
-          <section className="developer-tool-card">
-            <span>测试跳转</span>
-            <button type="button" className={caseNumber === 1 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(1)}>
-              第 1 案
-            </button>
-            <button type="button" className={caseNumber === 2 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(2)}>
-              第 2 案
-            </button>
-            <button type="button" className={caseNumber === 3 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(3)}>
-              第 3 案
-            </button>
-            <button type="button" className="final-jump" onClick={jumpToFinalInterrogation}>
-              最终审讯
-            </button>
-          </section>
-
-          <section className="developer-tool-card">
-            <span>热点编辑</span>
-            {editorMode ? (
-              <>
-                <button className="debug-toggle-button active" type="button" onClick={() => saveEditorLayout(false)}>
-                  保存布局
-                </button>
-                <button className="debug-toggle-button active" type="button" onClick={() => saveEditorLayout(true)}>
-                  保存并运行
-                </button>
-                <button className="debug-toggle-button" type="button" onClick={resetEditorLayout}>
-                  重置本案布局
-                </button>
-                <button className="debug-toggle-button" type="button" onClick={() => void exportCurrentCaseJson()}>
-                  导出坐标
-                </button>
-                <button className="debug-toggle-button" type="button" onClick={exitEditorMode}>
-                  退出编辑
-                </button>
-              </>
-            ) : (
-              <button className="debug-toggle-button" type="button" onClick={enterEditorMode}>
-                开发者编辑模式
+        <aside className="developer-drawer" aria-label="开发者菜单">
+          <div className="developer-drawer-rail" aria-hidden="true">
+            调试
+          </div>
+          <div className="developer-toolbar">
+            <section className="developer-tool-card">
+              <span>测试跳转</span>
+              <button type="button" className={caseNumber === 1 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(1)}>
+                第 1 案
               </button>
-            )}
-            <p>{editorMode ? `正在编辑：${scene.title} / ${currentView.title}` : "进入后可拖拽调整当前案热点位置。"}</p>
-          </section>
+              <button type="button" className={caseNumber === 2 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(2)}>
+                第 2 案
+              </button>
+              <button type="button" className={caseNumber === 3 && phase === "investigation" ? "active" : ""} onClick={() => jumpToCase(3)}>
+                第 3 案
+              </button>
+              <button type="button" className="final-jump" onClick={jumpToFinalInterrogation}>
+                最终审讯
+              </button>
+            </section>
+
+            <section className="developer-tool-card">
+              <span>热点编辑</span>
+              {editorMode ? (
+                <>
+                  <button className="debug-toggle-button active" type="button" onClick={() => void saveEditorLayout(false)}>
+                    保存布局
+                  </button>
+                  <button className="debug-toggle-button active" type="button" onClick={() => void saveEditorLayout(true)}>
+                    保存并运行
+                  </button>
+                  <button className="debug-toggle-button" type="button" onClick={resetEditorLayout}>
+                    重置本案布局
+                  </button>
+                  <button className="debug-toggle-button" type="button" onClick={() => void exportCurrentCaseJson()}>
+                    复制坐标 JSON
+                  </button>
+                  <button className="debug-toggle-button" type="button" onClick={exitEditorMode}>
+                    退出编辑
+                  </button>
+                </>
+              ) : (
+                <button className="debug-toggle-button" type="button" onClick={enterEditorMode}>
+                  开发者编辑模式
+                </button>
+              )}
+              <p>{editorMode ? `正在编辑：${scene.title} / ${currentView.title}` : "进入后可拖拽调整当前案热点位置。"}</p>
+            </section>
+          </div>
         </aside>
 
         <section className="case-layout">
@@ -458,7 +603,7 @@ function App() {
           </div>
 
           <div className={`illustration illustration-${currentView.illustration}`}>
-            {caseNumber === 1 ? <img className="scene-image" src={hotelSceneImages[currentView.id]} alt="" aria-hidden="true" /> : <NoirIllustration viewId={currentView.id} />}
+            {sceneImages ? <img className="scene-image" src={sceneImages[currentView.id]} alt="" aria-hidden="true" /> : <NoirIllustration viewId={currentView.id} />}
             {editorMode ? (
               <>
                 <div className="coord-debug-overlay" aria-hidden="true">
@@ -543,18 +688,39 @@ function App() {
           ) : null}
           </section>
 
+          {isMobileLandscape && !editorMode ? (
+            <nav className="mobile-panel-tabs" aria-label="调查信息切换">
+              <button type="button" className={mobileSidebarTab === "feedback" ? "active" : ""} onClick={() => setMobileSidebarTab("feedback")}>
+                反馈
+              </button>
+              {activeQuiz ? (
+                <button type="button" className={mobileSidebarTab === "quiz" ? "active" : ""} onClick={() => setMobileSidebarTab("quiz")}>
+                  推理
+                </button>
+              ) : null}
+              <button type="button" className={mobileSidebarTab === "evidence" ? "active" : ""} onClick={() => setMobileSidebarTab("evidence")}>
+                证据
+              </button>
+              <button type="button" className={mobileSidebarTab === "brief" ? "active" : ""} onClick={() => setMobileSidebarTab("brief")}>
+                案情
+              </button>
+            </nav>
+          ) : null}
+
           <aside className="case-sidebar" aria-label="线索面板">
           <div className={`case-state ${caseClosed ? "closed" : ""}`}>
             <Sparkles size={17} aria-hidden="true" />
             <span>{caseClosed ? "侦破完成" : "现场研判中"}</span>
           </div>
 
-          <section className="feedback-card">
-            <span>当前反馈</span>
-            <p>{state.feedback}</p>
-          </section>
+          {!isMobileLandscape || mobileSidebarTab === "feedback" ? (
+            <section className="feedback-card">
+              <span>当前反馈</span>
+              <p>{state.feedback}</p>
+            </section>
+          ) : null}
 
-          {activeQuiz ? (
+          {activeQuiz && (!isMobileLandscape || mobileSidebarTab === "quiz") ? (
             <section className="quiz-card" aria-label="推理题">
               <div className="quiz-heading">
                 <Lightbulb size={18} aria-hidden="true" />
@@ -583,39 +749,43 @@ function App() {
             </section>
           ) : null}
 
-          <section className="evidence-card">
-            <div className="panel-heading">
-              <h2>证据记录</h2>
-              <span>{state.events.length} 条</span>
-            </div>
-            {state.events.length === 0 ? (
-              <p className="empty-note">尚未发现可记录线索。</p>
-            ) : (
-              <ol>
-                {state.events
-                  .slice()
-                  .reverse()
-                  .map((event) => (
-                    <li key={`${event.turn}-${event.pointId ?? event.quizId ?? "event"}`} className={event.outcome}>
-                      <div className="event-head">
-                        <strong>{event.label}</strong>
-                        <span>{outcomeText[event.outcome]}</span>
-                      </div>
-                      <p>{event.feedback}</p>
-                      <div className="event-meta">
-                        <span>AP -{event.apSpent}</span>
-                        <span>进度 +{event.progressGained}%</span>
-                      </div>
-                    </li>
-                  ))}
-              </ol>
-            )}
-          </section>
+          {!isMobileLandscape || mobileSidebarTab === "evidence" ? (
+            <section className="evidence-card">
+              <div className="panel-heading">
+                <h2>证据记录</h2>
+                <span>{state.events.length} 条</span>
+              </div>
+              {state.events.length === 0 ? (
+                <p className="empty-note">尚未发现可记录线索。</p>
+              ) : (
+                <ol>
+                  {state.events
+                    .slice()
+                    .reverse()
+                    .map((event) => (
+                      <li key={`${event.turn}-${event.pointId ?? event.quizId ?? "event"}`} className={event.outcome}>
+                        <div className="event-head">
+                          <strong>{event.label}</strong>
+                          <span>{outcomeText[event.outcome]}</span>
+                        </div>
+                        <p>{event.feedback}</p>
+                        <div className="event-meta">
+                          <span>AP -{event.apSpent}</span>
+                          <span>进度 +{event.progressGained}%</span>
+                        </div>
+                      </li>
+                    ))}
+                </ol>
+              )}
+            </section>
+          ) : null}
 
-          <section className="brief-card">
-            <FileText size={16} aria-hidden="true" />
-            <p>{scene.description}</p>
-          </section>
+          {!isMobileLandscape || mobileSidebarTab === "brief" ? (
+            <section className="brief-card">
+              <FileText size={16} aria-hidden="true" />
+              <p>{scene.description}</p>
+            </section>
+          ) : null}
           </aside>
         </section>
       </section>

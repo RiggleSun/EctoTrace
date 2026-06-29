@@ -15,6 +15,14 @@ const scene = sceneData as SceneConfig;
 const laundryScene = laundrySceneData as SceneConfig;
 const hangedTreeScene = hangedTreeSceneData as SceneConfig;
 
+function setViewport(width: number, height: number) {
+  Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
+  Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: height });
+  act(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
+}
+
 describe("case phase UI flow", () => {
   it("shows a deliberate case-end banner before continuing", () => {
     const onContinue = vi.fn();
@@ -36,23 +44,26 @@ describe("case phase UI flow", () => {
     expect(screen.getByText("剩余 AP 已不足以继续调查任何可用位置，现有记录将被封存送检。")).toBeTruthy();
   });
 
-  it("can jump directly to later cases for testing", () => {
+  it("keeps only the first case entry available on the title screen", () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "第 2 案" }));
-    expect(screen.getByText("洗衣厂后院")).toBeTruthy();
-    expect(screen.getByText("现场研判中")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "第 3 案" }));
-    expect(screen.getByText("海湾树下")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "新开始" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "继续" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "寻求刺激" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "档案室" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "设置" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "侦破罪恶" }));
+    expect(screen.getByText("酒店房间 0107")).toBeTruthy();
     expect(screen.getByText("现场研判中")).toBeTruthy();
   });
 
-  it("can jump straight into the final interrogation flow", () => {
+  it("still keeps the direct final interrogation debug entry inside the investigation UI", () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "最终审讯" }));
+    fireEvent.click(screen.getByRole("button", { name: "侦破罪恶" }));
 
+    expect(screen.getByText("酒店房间 0107")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "最终审讯" }));
     expect(screen.getByText("最终审讯")).toBeTruthy();
     expect(screen.queryByText("相关细节")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /对象 B/ }));
@@ -72,6 +83,7 @@ describe("case phase UI flow", () => {
   it("shows the arrest result first and then enters the epilogue page", () => {
     render(<App />);
 
+    fireEvent.click(screen.getByRole("button", { name: "侦破罪恶" }));
     fireEvent.click(screen.getByRole("button", { name: "最终审讯" }));
     fireEvent.click(screen.getAllByRole("button", { name: /对象 C/ })[0]);
     fireEvent.click(screen.getByRole("button", { name: "最终指认" }));
@@ -85,11 +97,15 @@ describe("case phase UI flow", () => {
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
     expect(screen.getByText("日后谈")).toBeTruthy();
     expect(screen.getByText("风停以后，案子终于落地")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "返回游戏标题" }));
+    expect(screen.getByText("ECTO TRACE")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "继续" })).toBeTruthy();
   });
 
   it("shows a truth timeline for failed final accusation paths too", () => {
     render(<App />);
 
+    fireEvent.click(screen.getByRole("button", { name: "侦破罪恶" }));
     fireEvent.click(screen.getByRole("button", { name: "最终审讯" }));
     fireEvent.click(screen.getByRole("button", { name: /对象 B/ }));
     fireEvent.click(screen.getByRole("button", { name: "最终指认" }));
@@ -107,12 +123,30 @@ describe("case phase UI flow", () => {
     expect(screen.getAllByText("真实发生了什么").length).toBeGreaterThan(0);
   });
 
-  it("renders the investigation workbench before any ending state", () => {
+  it("renders the title screen before entering the investigation workbench", () => {
     render(<App />);
 
-    expect(screen.getByText("酒店房间 0107")).toBeTruthy();
-    expect(screen.getByText("现场研判中")).toBeTruthy();
-    expect(screen.queryByText("侦破结束")).toBeNull();
+    expect(screen.getByText("ECTO TRACE")).toBeTruthy();
+    expect(screen.getByText("异步追踪")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "新开始" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "继续" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "寻求刺激" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "档案室" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "设置" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "侦破罪恶" }));
+    expect(screen.getByText("最终审讯")).toBeTruthy();
+  });
+
+  it("switches city tracking panels into mobile landscape tabs", () => {
+    setViewport(812, 375);
+    render(<CityTrackingView caseNumber={1} onContinue={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "反馈" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "记录" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /旧影院后巷/ }));
+    fireEvent.click(screen.getByRole("button", { name: "方向" }));
+    expect(screen.getByText(/被临时标亮/)).toBeTruthy();
+    setViewport(1024, 768);
   });
 });
 

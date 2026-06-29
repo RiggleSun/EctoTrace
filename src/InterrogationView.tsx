@@ -11,10 +11,12 @@ import {
   type WatchSelections
 } from "./settlement";
 import type { InvestigationState } from "./types";
+import { useViewportMode } from "./useViewportMode";
 
 type InterrogationViewProps = {
   state: InvestigationState;
   watchSelections: WatchSelections;
+  onReturnToTitle: () => void;
 };
 
 type InterrogationCard = {
@@ -195,7 +197,9 @@ const cardIntel: Record<string, Omit<InterrogationCard, "subjectId">> = {
   }
 };
 
-export function InterrogationView({ state, watchSelections }: InterrogationViewProps) {
+export function InterrogationView({ state, watchSelections, onReturnToTitle }: InterrogationViewProps) {
+  const layoutMode = useViewportMode();
+  const isMobileLandscape = layoutMode === "mobile-landscape";
   const cards = useMemo(() => buildInterrogationCards(watchSelections), [watchSelections]);
   const topRowCards = cards.slice(0, 5);
   const bottomRowCards = cards.slice(5, 10);
@@ -206,6 +210,7 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
   const [answers, setAnswers] = useState<Record<string, AnswerRecord>>({});
   const [actionHint, setActionHint] = useState("先从十张牌里挑人，再决定审讯或锁定。");
   const [result, setResult] = useState<FinalResult>();
+  const [mobileDossierTab, setMobileDossierTab] = useState<"actions" | "intel">("actions");
   const selectedCard = cards.find((card) => card.subjectId === selectedId);
   const selectedSubject = selectedCard ? subjects.find((subject) => subject.id === selectedCard.subjectId) : undefined;
   const interrogatedSet = new Set(interrogatedIds);
@@ -222,6 +227,7 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
   function openDossier(subjectId: string) {
     setSelectedId(subjectId);
     setViewMode("dossier");
+    setMobileDossierTab("actions");
     setActionHint("查看完档案后，可以进入完整审讯，或先把嫌犯锁进最终指认名单。");
   }
 
@@ -339,7 +345,7 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
 
   if (viewMode === "questioning" && selectedCard && selectedSubject) {
     return (
-      <main className="interrogation-shell">
+      <main className={`interrogation-shell layout-${layoutMode}`}>
         <section className="interrogation-hero">
           <div>
             <span>最终案 · 抓捕审问</span>
@@ -400,7 +406,7 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
 
   if (viewMode === "epilogue" && result) {
     return (
-      <main className="interrogation-shell">
+      <main className={`interrogation-shell layout-${layoutMode}`}>
         <section className="interrogation-hero">
           <div>
             <span>最终案 · 后续归档</span>
@@ -431,13 +437,20 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
               </article>
             ))}
           </section>
+
+          <div className="result-confirm-row">
+            <button type="button" className="spotlight-back-button epilogue-return-button" onClick={onReturnToTitle}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              返回游戏标题
+            </button>
+          </div>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="interrogation-shell">
+    <main className={`interrogation-shell layout-${layoutMode}`}>
       <section className="interrogation-hero">
         <div>
           <span>最终案 · 抓捕审问</span>
@@ -510,66 +523,83 @@ export function InterrogationView({ state, watchSelections }: InterrogationViewP
           <section className="card-table" aria-label="审讯对象牌桌">
             {viewMode === "dossier" && selectedCard && selectedSubject ? (
               <section className="interrogation-spotlight" aria-label="嫌犯档案">
-                <div className="spotlight-card-wrap">
-                  <button type="button" className="spotlight-back-button" onClick={() => {
-                    setSelectedId(undefined);
-                    setViewMode("board");
-                    setActionHint("已返回牌桌。");
-                  }}>
-                    <ArrowLeft size={16} aria-hidden="true" />
-                    返回
-                  </button>
-                  {renderCard(selectedCard, "spotlight")}
-                  <div className="spotlight-action-stack">
-                    <button type="button" className="interrogate-button" onClick={openQuestioning}>
-                      <MessageSquareText size={17} aria-hidden="true" />
-                      审讯此人
-                    </button>
-                    <button type="button" className="submit-final-button" onClick={handleFinalAction}>
-                      最终指认
-                    </button>
-                    <p className="spotlight-hint">{markedIds.length}/2 名嫌犯已锁定。{actionHint}</p>
-                  </div>
-                </div>
+                <>
+                  {isMobileLandscape ? (
+                    <nav className="mobile-panel-tabs dossier-tabs" aria-label="档案信息切换">
+                      <button type="button" className={mobileDossierTab === "actions" ? "active" : ""} onClick={() => setMobileDossierTab("actions")}>
+                        操作
+                      </button>
+                      <button type="button" className={mobileDossierTab === "intel" ? "active" : ""} onClick={() => setMobileDossierTab("intel")}>
+                        细节
+                      </button>
+                    </nav>
+                  ) : null}
 
-                <aside className="interrogation-detail" aria-label="嫌犯细节">
-                  <section className="detail-section detail-scroll-section">
-                    <h3>相关细节</h3>
-                    <div className="detail-scroll">
-                      <div className="detail-facts">
-                        {selectedCaseIntel.map((item) => (
-                          <article key={item.caseLabel}>
-                            <span>{item.caseLabel}</span>
-                            <div className="case-intel-block">
-                              <strong>基础档案</strong>
-                              <ul className="detail-list">
-                                {item.baseArchive.map((text) => (
-                                  <li key={text}>{text}</li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div className="case-intel-block">
-                              <strong>追踪调查</strong>
-                              <ul className="detail-list">
-                                {item.trackingIntel.map((text) => (
-                                  <li key={text}>{text}</li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div className="case-intel-block">
-                              <strong>秘密调查</strong>
-                              <ul className="detail-list">
-                                {item.secretIntel.map((text) => (
-                                  <li key={text}>{text}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </article>
-                        ))}
+                  {!isMobileLandscape || mobileDossierTab === "actions" ? (
+                    <div className="spotlight-card-wrap">
+                      <button type="button" className="spotlight-back-button" onClick={() => {
+                        setSelectedId(undefined);
+                        setViewMode("board");
+                        setActionHint("已返回牌桌。");
+                      }}>
+                        <ArrowLeft size={16} aria-hidden="true" />
+                        返回
+                      </button>
+                      {renderCard(selectedCard, "spotlight")}
+                      <div className="spotlight-action-stack">
+                        <button type="button" className="interrogate-button" onClick={openQuestioning}>
+                          <MessageSquareText size={17} aria-hidden="true" />
+                          审讯此人
+                        </button>
+                        <button type="button" className="submit-final-button" onClick={handleFinalAction}>
+                          最终指认
+                        </button>
+                        <p className="spotlight-hint">{markedIds.length}/2 名嫌犯已锁定。{actionHint}</p>
                       </div>
                     </div>
-                  </section>
-                </aside>
+                  ) : null}
+
+                  {!isMobileLandscape || mobileDossierTab === "intel" ? (
+                    <aside className="interrogation-detail" aria-label="嫌犯细节">
+                      <section className="detail-section detail-scroll-section">
+                        <h3>相关细节</h3>
+                        <div className="detail-scroll">
+                          <div className="detail-facts">
+                            {selectedCaseIntel.map((item) => (
+                              <article key={item.caseLabel}>
+                                <span>{item.caseLabel}</span>
+                                <div className="case-intel-block">
+                                  <strong>基础档案</strong>
+                                  <ul className="detail-list">
+                                    {item.baseArchive.map((text) => (
+                                      <li key={text}>{text}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="case-intel-block">
+                                  <strong>追踪调查</strong>
+                                  <ul className="detail-list">
+                                    {item.trackingIntel.map((text) => (
+                                      <li key={text}>{text}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="case-intel-block">
+                                  <strong>秘密调查</strong>
+                                  <ul className="detail-list">
+                                    {item.secretIntel.map((text) => (
+                                      <li key={text}>{text}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        </div>
+                      </section>
+                    </aside>
+                  ) : null}
+                </>
               </section>
             ) : null}
 

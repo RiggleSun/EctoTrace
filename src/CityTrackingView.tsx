@@ -1,6 +1,7 @@
-﻿import { MapPin, Search, Target } from "lucide-react";
+import { MapPin, Search, Target } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cityPoints, getTargetPointId, getTrackingDifficulty, getTrackingDifficultyText, type TrackingDifficulty } from "./tracking";
+import { useViewportMode } from "./useViewportMode";
 
 type TrackingResult = {
   count: number;
@@ -13,11 +14,14 @@ type CityTrackingViewProps = {
 };
 
 export function CityTrackingView({ caseNumber, onContinue }: CityTrackingViewProps) {
+  const layoutMode = useViewportMode();
+  const isMobileLandscape = layoutMode === "mobile-landscape";
   const targetPointId = getTargetPointId(caseNumber);
   const [visitedIds, setVisitedIds] = useState<string[]>([]);
   const [highlightIds, setHighlightIds] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("酒店案外围调查暂告一段落。梁安开始在城市里追踪下一处可能的犯案地点。");
   const [result, setResult] = useState<TrackingResult>();
+  const [mobilePanelTab, setMobilePanelTab] = useState<"feedback" | "visited" | "direction" | "result">("feedback");
   const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
   const highlightSet = useMemo(() => new Set(highlightIds), [highlightIds]);
 
@@ -30,6 +34,7 @@ export function CityTrackingView({ caseNumber, onContinue }: CityTrackingViewPro
     setVisitedIds(nextVisited);
     setFeedback(point.feedback);
     setHighlightIds(point.highlightIds ?? []);
+    setMobilePanelTab(point.id === targetPointId ? "result" : point.highlightIds?.length ? "direction" : "feedback");
 
     if (point.id === targetPointId) {
       setResult({ count: nextCount, difficulty: getTrackingDifficulty(nextCount) });
@@ -38,7 +43,7 @@ export function CityTrackingView({ caseNumber, onContinue }: CityTrackingViewPro
   }
 
   return (
-    <main className="tracking-shell">
+    <main className={`tracking-shell layout-${layoutMode}`}>
       <section className="tracking-hero">
         <div>
           <span>第 {caseNumber}/3 案 · 城市追踪</span>
@@ -75,37 +80,62 @@ export function CityTrackingView({ caseNumber, onContinue }: CityTrackingViewPro
           })}
         </section>
 
+        {isMobileLandscape ? (
+          <nav className="mobile-panel-tabs tracking-tabs" aria-label="追踪信息切换">
+            <button type="button" className={mobilePanelTab === "feedback" ? "active" : ""} onClick={() => setMobilePanelTab("feedback")}>
+              反馈
+            </button>
+            <button type="button" className={mobilePanelTab === "visited" ? "active" : ""} onClick={() => setMobilePanelTab("visited")}>
+              记录
+            </button>
+            {highlightIds.length > 0 && !result ? (
+              <button type="button" className={mobilePanelTab === "direction" ? "active" : ""} onClick={() => setMobilePanelTab("direction")}>
+                方向
+              </button>
+            ) : null}
+            {result ? (
+              <button type="button" className={mobilePanelTab === "result" ? "active" : ""} onClick={() => setMobilePanelTab("result")}>
+                结果
+              </button>
+            ) : null}
+          </nav>
+        ) : null}
+
         <aside className="tracking-panel">
-          <section>
-            <div className="tracking-heading">
-              <Search size={18} aria-hidden="true" />
-              <h2>追踪反馈</h2>
-            </div>
-            <p>{feedback}</p>
-          </section>
+          {!isMobileLandscape || mobilePanelTab === "feedback" ? (
+            <section>
+              <div className="tracking-heading">
+                <Search size={18} aria-hidden="true" />
+                <h2>追踪反馈</h2>
+              </div>
+              <p>{feedback}</p>
+            </section>
+          ) : null}
 
-          <section>
-            <h2>已排查地点</h2>
-            {visitedIds.length === 0 ? (
-              <p className="tracking-empty">尚未排查新的城市节点。</p>
-            ) : (
-              <ol className="visited-list">
-                {visitedIds.map((id, index) => {
-                  const point = cityPoints.find((candidate) => candidate.id === id);
-                  return <li key={id}>{index + 1}. {point?.label}</li>;
-                })}
-              </ol>
-            )}
-          </section>
+          {!isMobileLandscape || mobilePanelTab === "visited" ? (
+            <section>
+              <h2>已排查地点</h2>
+              {visitedIds.length === 0 ? (
+                <p className="tracking-empty">尚未排查新的城市节点。</p>
+              ) : (
+                <ol className="visited-list">
+                  {visitedIds.map((id, index) => {
+                    const point = cityPoints.find((candidate) => candidate.id === id);
+                    return <li key={id}>{index + 1}. {point?.label}</li>;
+                  })}
+                </ol>
+              )}
+            </section>
+          ) : null}
 
-          {highlightIds.length > 0 && !result ? (
+          {highlightIds.length > 0 && !result && (!isMobileLandscape || mobilePanelTab === "direction") ? (
             <section>
               <h2>方向标记</h2>
               <p>{highlightIds.map((id) => cityPoints.find((point) => point.id === id)?.label).filter(Boolean).join("、")} 被临时标亮。</p>
             </section>
           ) : null}
 
-          {result ? (
+          {result && (!isMobileLandscape || mobilePanelTab === "result") ? (
             <section className={`tracking-result ${result.difficulty}`}>
               <span>{caseNumber < 3 ? "下一案状态" : "追踪收束"}</span>
               <h2>{result.difficulty}</h2>
@@ -122,6 +152,3 @@ export function CityTrackingView({ caseNumber, onContinue }: CityTrackingViewPro
     </main>
   );
 }
-
-
-
